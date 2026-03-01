@@ -1,0 +1,798 @@
+<!doctype html>
+<html lang="vi" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Toa Tàu - Liên Kết Hóa Học</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Baloo 2', cursive; }
+    
+    @keyframes trainMove {
+      0%, 100% { transform: translateX(0); }
+      50% { transform: translateX(5px); }
+    }
+    
+    @keyframes smoke {
+      0% { opacity: 0.8; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-20px) scale(1.5); }
+    }
+    
+    @keyframes celebrate {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      25% { transform: scale(1.1) rotate(-3deg); }
+      75% { transform: scale(1.1) rotate(3deg); }
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.7); }
+      50% { box-shadow: 0 0 0 15px rgba(251, 191, 36, 0); }
+    }
+    
+    @keyframes wheelSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    
+    .train-animate { animation: trainMove 0.5s ease-in-out infinite; }
+    .smoke-animate { animation: smoke 1s ease-out infinite; }
+    .celebrate { animation: celebrate 0.5s ease-in-out; }
+    .fade-in { animation: fadeIn 0.5s ease-out; }
+    .pulse-glow { animation: pulse 2s infinite; }
+    .wheel-spin { animation: wheelSpin 1s linear infinite; }
+    
+    .train-track {
+      background: repeating-linear-gradient(
+        90deg,
+        #5D4037 0px,
+        #5D4037 30px,
+        #8D6E63 30px,
+        #8D6E63 35px
+      );
+    }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full bg-gradient-to-b from-sky-300 via-sky-200 to-green-200 overflow-auto">
+  <div id="app" class="w-full min-h-full p-4"><!-- Game Screen -->
+   <div id="gameScreen" class="max-w-6xl mx-auto"><!-- Header -->
+    <header class="text-center mb-4">
+     <h1 id="gameTitle" class="text-3xl md:text-4xl font-extrabold text-amber-600 drop-shadow-lg">🚂 TOA TÀU - LIÊN KẾT HÓA HỌC 🚃</h1>
+     <p class="text-gray-700 text-lg">Trả lời đúng để gắn toa tàu cho đội mình!</p>
+    </header><!-- Trains Display -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4"><!-- Team 1 Train -->
+     <div class="bg-white/80 rounded-2xl p-4 shadow-xl border-4 border-blue-400">
+      <div class="flex items-center justify-between mb-3">
+       <h2 id="team1Label" class="text-xl font-bold text-blue-600">🔵 ĐỘI XANH</h2><span id="team1Score" class="text-2xl font-extrabold text-blue-600">0/6</span>
+      </div>
+      <div class="train-track h-3 rounded mb-2"></div>
+      <div id="train1" class="flex items-end gap-1 min-h-16 overflow-x-auto pb-2"><!-- Locomotive -->
+       <div class="flex-shrink-0 relative">
+        <div class="w-16 h-12 bg-gradient-to-b from-blue-500 to-blue-700 rounded-t-xl relative">
+         <div class="absolute top-1 left-1/2 -translate-x-1/2 w-4 h-4 bg-gray-800 rounded-full"></div>
+         <div class="absolute bottom-2 left-2 w-3 h-3 bg-yellow-300 rounded-full"></div>
+         <div class="smoke-animate absolute -top-3 left-3 w-4 h-4 bg-gray-400 rounded-full opacity-60"></div>
+        </div>
+        <div class="flex justify-center gap-2 -mt-1">
+         <div class="w-4 h-4 bg-gray-800 rounded-full border-2 border-gray-600"></div>
+         <div class="w-4 h-4 bg-gray-800 rounded-full border-2 border-gray-600"></div>
+        </div>
+       </div>
+      </div>
+     </div><!-- Team 2 Train -->
+     <div class="bg-white/80 rounded-2xl p-4 shadow-xl border-4 border-red-400">
+      <div class="flex items-center justify-between mb-3">
+       <h2 id="team2Label" class="text-xl font-bold text-red-600">🔴 ĐỘI ĐỎ</h2><span id="team2Score" class="text-2xl font-extrabold text-red-600">0/6</span>
+      </div>
+      <div class="train-track h-3 rounded mb-2"></div>
+      <div id="train2" class="flex items-end gap-1 min-h-16 overflow-x-auto pb-2"><!-- Locomotive -->
+       <div class="flex-shrink-0 relative">
+        <div class="w-16 h-12 bg-gradient-to-b from-red-500 to-red-700 rounded-t-xl relative">
+         <div class="absolute top-1 left-1/2 -translate-x-1/2 w-4 h-4 bg-gray-800 rounded-full"></div>
+         <div class="absolute bottom-2 left-2 w-3 h-3 bg-yellow-300 rounded-full"></div>
+         <div class="smoke-animate absolute -top-3 left-3 w-4 h-4 bg-gray-400 rounded-full opacity-60"></div>
+        </div>
+        <div class="flex justify-center gap-2 -mt-1">
+         <div class="w-4 h-4 bg-gray-800 rounded-full border-2 border-gray-600"></div>
+         <div class="w-4 h-4 bg-gray-800 rounded-full border-2 border-gray-600"></div>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div><!-- Current Turn Indicator -->
+    <div id="turnIndicator" class="text-center mb-4">
+     <div class="inline-block bg-gradient-to-r from-amber-400 to-orange-400 px-6 py-2 rounded-full shadow-lg pulse-glow"><span id="turnText" class="text-xl font-bold text-white">Lượt của ĐỘI XANH 🔵</span>
+     </div>
+    </div><!-- Question Card -->
+    <div id="questionCard" class="bg-white rounded-2xl shadow-2xl p-6 mb-4 border-4 border-amber-400 fade-in">
+     <div class="flex items-center justify-between mb-4"><span class="bg-amber-500 text-white px-4 py-1 rounded-full font-bold"> Câu hỏi <span id="questionNum">1</span>/12 </span> <span id="questionTopic" class="bg-purple-500 text-white px-4 py-1 rounded-full font-bold text-sm"> Liên kết ion </span>
+     </div>
+     <p id="questionText" class="text-xl text-gray-800 font-semibold mb-6 leading-relaxed">Liên kết ion được hình thành giữa các nguyên tử như thế nào?</p>
+     <div class="flex flex-col sm:flex-row gap-3"><input type="text" id="answerInput" placeholder="Nhập câu trả lời của bạn..." class="flex-1 px-4 py-3 text-lg border-3 border-gray-300 rounded-xl focus:border-amber-400 focus:ring-4 focus:ring-amber-100 outline-none transition-all"> <button id="submitBtn" onclick="checkAnswer()" class="bg-gradient-to-r from-green-500 to-emerald-600 text-white px-8 py-3 rounded-xl font-bold text-lg hover:from-green-600 hover:to-emerald-700 transform hover:scale-105 transition-all shadow-lg"> ✓ Trả lời </button>
+     </div>
+     <p class="text-gray-500 text-sm mt-3 italic">💡 Gợi ý: <span id="hintText">Nghĩ về sự cho và nhận electron</span></p>
+    </div><!-- Result Message -->
+    <div id="resultMessage" class="hidden text-center mb-4">
+     <div id="resultContent" class="inline-block px-8 py-4 rounded-2xl text-xl font-bold shadow-xl">
+     </div>
+    </div><!-- Steal Opportunity -->
+    <div id="stealSection" class="hidden bg-gradient-to-r from-purple-500 to-pink-500 rounded-2xl p-6 mb-4 text-white text-center fade-in">
+     <h3 class="text-2xl font-bold mb-3">🎯 CƠ HỘI CƯỚP TOA!</h3>
+     <p id="stealText" class="text-lg mb-4">ĐỘI ĐỎ có thể cướp toa nếu trả lời đúng!</p>
+     <div class="flex flex-col sm:flex-row gap-3 justify-center"><input type="text" id="stealInput" placeholder="Nhập câu trả lời để cướp toa..." class="px-4 py-3 text-lg text-gray-800 rounded-xl w-full sm:w-96"> <button onclick="checkSteal()" class="bg-yellow-400 text-gray-800 px-8 py-3 rounded-xl font-bold text-lg hover:bg-yellow-300 transform hover:scale-105 transition-all"> ⚡ Cướp toa! </button>
+     </div>
+    </div><!-- Game Controls -->
+    <div class="flex flex-wrap justify-center gap-3 mb-4"><button onclick="nextQuestion()" id="nextBtn" class="hidden bg-gradient-to-r from-blue-500 to-cyan-500 text-white px-6 py-3 rounded-xl font-bold hover:from-blue-600 hover:to-cyan-600 transform hover:scale-105 transition-all shadow-lg"> Câu tiếp theo → </button> <button onclick="resetGame()" class="bg-gradient-to-r from-gray-500 to-gray-600 text-white px-6 py-3 rounded-xl font-bold hover:from-gray-600 hover:to-gray-700 transform hover:scale-105 transition-all shadow-lg"> 🔄 Chơi lại </button>
+    </div><!-- Answer Reference (for teacher) -->
+    <details class="bg-white/60 rounded-xl p-4 mb-4"><summary class="cursor-pointer font-bold text-gray-600 hover:text-gray-800"> 📋 Đáp án tham khảo (dành cho giáo viên) </summary>
+     <div id="answerRef" class="mt-3 text-sm text-gray-600 grid grid-cols-1 md:grid-cols-2 gap-2">
+     </div>
+    </details>
+   </div><!-- Winner Screen -->
+   <div id="winnerScreen" class="hidden max-w-2xl mx-auto text-center">
+    <div class="bg-white rounded-3xl shadow-2xl p-8 border-4 border-yellow-400">
+     <div class="text-6xl mb-4">
+      🏆
+     </div>
+     <h2 id="winnerTitle" class="text-4xl font-extrabold text-amber-600 mb-4">CHÚC MỪNG!</h2>
+     <p id="winnerText" class="text-2xl text-gray-700 mb-6">Đội Xanh đã chiến thắng!</p>
+     <div id="winnerTrain" class="flex justify-center items-end gap-1 mb-6 overflow-x-auto pb-2">
+     </div><button onclick="resetGame()" class="bg-gradient-to-r from-amber-500 to-orange-500 text-white px-8 py-4 rounded-xl font-bold text-xl hover:from-amber-600 hover:to-orange-600 transform hover:scale-105 transition-all shadow-lg"> 🔄 Chơi lại </button>
+    </div>
+   </div>
+  </div>
+  <script>
+    // Questions about Chemical Bonding (Grade 10)
+    const questions = [
+      {
+        question: "Liên kết ion được hình thành do lực hút tĩnh điện giữa các ion mang điện tích gì?",
+        answer: "trái dấu",
+        alternates: ["ngược dấu", "khác dấu", "dương và âm", "âm và dương"],
+        hint: "Một ion dương, một ion âm",
+        topic: "Liên kết ion"
+      },
+      {
+        question: "Trong liên kết cộng hóa trị, các nguyên tử liên kết với nhau bằng cách nào?",
+        answer: "góp chung electron",
+        alternates: ["dùng chung electron", "chia sẻ electron", "góp electron"],
+        hint: "Hai nguyên tử cùng chia sẻ điều gì đó",
+        topic: "Liên kết cộng hóa trị"
+      },
+      {
+        question: "Liên kết cộng hóa trị trong phân tử H₂ được gọi là liên kết gì?",
+        answer: "không phân cực",
+        alternates: ["không cực", "cộng hóa trị không cực"],
+        hint: "Hai nguyên tử H giống hệt nhau",
+        topic: "Liên kết cộng hóa trị"
+      },
+      {
+        question: "Liên kết cộng hóa trị trong phân tử HCl được gọi là liên kết gì?",
+        answer: "phân cực",
+        alternates: ["có cực", "cộng hóa trị có cực", "cộng hóa trị phân cực"],
+        hint: "H và Cl có độ âm điện khác nhau",
+        topic: "Liên kết cộng hóa trị"
+      },
+      {
+        question: "Nguyên tử có xu hướng nhường electron để đạt cấu hình bền là nguyên tử gì?",
+        answer: "kim loại",
+        alternates: ["nguyên tử kim loại"],
+        hint: "Loại nguyên tố thường có 1-3 electron lớp ngoài cùng",
+        topic: "Liên kết ion"
+      },
+      {
+        question: "Nguyên tử có xu hướng nhận electron để đạt cấu hình bền là nguyên tử gì?",
+        answer: "phi kim",
+        alternates: ["nguyên tử phi kim"],
+        hint: "Loại nguyên tố thường có 5-7 electron lớp ngoài cùng",
+        topic: "Liên kết ion"
+      },
+      {
+        question: "Độ âm điện là đại lượng đặc trưng cho khả năng gì của nguyên tử?",
+        answer: "hút electron",
+        alternates: ["hút cặp electron", "hút electron liên kết", "hút electron chung"],
+        hint: "Nguyên tử muốn kéo electron về phía mình",
+        topic: "Độ âm điện"
+      },
+      {
+        question: "Liên kết được hình thành khi hiệu độ âm điện Δχ ≥ 1,7 thường là liên kết gì?",
+        answer: "ion",
+        alternates: ["liên kết ion"],
+        hint: "Loại liên kết giữa kim loại và phi kim điển hình",
+        topic: "Liên kết ion"
+      },
+      {
+        question: "Tinh thể NaCl có cấu trúc mạng tinh thể kiểu gì?",
+        answer: "lập phương",
+        alternates: ["lập phương tâm mặt", "mạng lập phương"],
+        hint: "Hình khối vuông trong không gian 3D",
+        topic: "Tinh thể ion"
+      },
+      {
+        question: "Liên kết trong kim loại được gọi là liên kết gì?",
+        answer: "kim loại",
+        alternates: ["liên kết kim loại"],
+        hint: "Tên gọi trùng với loại chất",
+        topic: "Liên kết kim loại"
+      },
+      {
+        question: "Electron trong kim loại có đặc điểm gì đặc biệt?",
+        answer: "tự do",
+        alternates: ["electron tự do", "chuyển động tự do", "tự do di chuyển"],
+        hint: "Chúng không bị ràng buộc với một nguyên tử cụ thể",
+        topic: "Liên kết kim loại"
+      },
+      {
+        question: "Số cặp electron dùng chung trong liên kết đôi là bao nhiêu?",
+        answer: "2",
+        alternates: ["hai", "2 cặp", "hai cặp"],
+        hint: "Đôi = ?",
+        topic: "Liên kết cộng hóa trị"
+      }
+    ];
+
+    // Steal-specific questions (bonus round questions)
+    const stealQuestions = [
+      {
+        question: "Phân tử NaCl là hợp chất ion hay cộng hóa trị?",
+        answer: "ion",
+        alternates: ["hợp chất ion", "hợp chất ion hoá"],
+        hint: "Na nhường electron cho Cl",
+        topic: "Liên kết ion"
+      },
+      {
+        question: "Liên kết Ba-O trong BaO là loại liên kết gì?",
+        answer: "ion",
+        alternates: ["liên kết ion"],
+        hint: "Ba là kim loại, O là phi kim",
+        topic: "Liên kết ion"
+      },
+      {
+        question: "Liên kết C-C trong alkane là loại liên kết gì?",
+        answer: "cộng hóa trị không phân cực",
+        alternates: ["cộng hóa trị", "không phân cực"],
+        hint: "Hai nguyên tử C giống nhau",
+        topic: "Liên kết cộng hóa trị"
+      },
+      {
+        question: "Liên kết O-H trong nước được gọi là gì?",
+        answer: "liên kết cộng hóa trị phân cực",
+        alternates: ["cộng hóa trị phân cực", "phân cực"],
+        hint: "O và H có độ âm điện khác nhau",
+        topic: "Liên kết cộng hóa trị"
+      },
+      {
+        question: "Liên kết ba được ký hiệu như thế nào trong công thức cấu tạo?",
+        answer: "ba gạch ngang",
+        alternates: ["ba gạch", "≡", "ba liên kết"],
+        hint: "Giữa hai nguyên tử có ba cặp electron chung",
+        topic: "Liên kết cộng hóa trị"
+      },
+      {
+        question: "Trong kim loại, lực kết dính được tạo bởi điều gì?",
+        answer: "lực tĩnh điện giữa hạt nhân dương và electron tự do",
+        alternates: ["hạt nhân và electron tự do", "lực tĩnh điện", "electron tự do"],
+        hint: "Electron chuyển động tự do quanh các hạt nhân",
+        topic: "Liên kết kim loại"
+      },
+      {
+        question: "Độ âm điện của F (Flor) có phải là cao nhất không?",
+        answer: "có",
+        alternates: ["đúng", "phải", "cao nhất"],
+        hint: "F là phi kim mạnh nhất",
+        topic: "Độ âm điện"
+      },
+      {
+        question: "Hiệu độ âm điện bằng mấy thì liên kết cộng hóa trị không phân cực?",
+        answer: "0",
+        alternates: ["không", "bằng 0"],
+        hint: "Hai nguyên tử có lực hút electron bằng nhau",
+        topic: "Độ âm điện"
+      },
+      {
+        question: "Tinh thể CaCl₂ có phải là tinh thể ion không?",
+        answer: "có",
+        alternates: ["đúng", "phải", "là tinh thể ion"],
+        hint: "Ca là kim loại, Cl là phi kim",
+        topic: "Tinh thể ion"
+      },
+      {
+        question: "Liên kết tĩnh điện trong tinh thể ion có thể bị phá vỡ bởi gì?",
+        answer: "nước",
+        alternates: ["dung môi cực", "chất lỏng cực", "nước hoặc dung môi cực"],
+        hint: "Một chất lỏng thường dùng để hòa tan muối",
+        topic: "Tinh thể ion"
+      },
+      {
+        question: "Phân tử O₂ là hợp chất hay đơn chất?",
+        answer: "đơn chất",
+        alternates: ["là đơn chất"],
+        hint: "Chỉ có một loại nguyên tố",
+        topic: "Liên kết cộng hóa trị"
+      },
+      {
+        question: "Số ôxiđation của K trong KCl là bao nhiêu?",
+        answer: "+1",
+        alternates: ["cộng một", "dương một"],
+        hint: "K nhường 1 electron cho Cl",
+        topic: "Liên kết ion"
+      }
+    ];
+
+    // Game state
+    let gameState = {
+      currentTeam: 1,
+      team1Wagons: 0,
+      team2Wagons: 0,
+      currentQuestion: 0,
+      usedQuestions: [],
+      isStealPhase: false,
+      questionsOrder: []
+    };
+
+    const defaultConfig = {
+      game_title: "🚂 TOA TÀU - LIÊN KẾT HÓA HỌC 🚃",
+      team1_name: "ĐỘI XANH",
+      team2_name: "ĐỘI ĐỎ",
+      primary_color: "#f59e0b",
+      secondary_color: "#3b82f6",
+      accent_color: "#ef4444",
+      text_color: "#1f2937",
+      background_color: "#7dd3fc",
+      font_family: "Baloo 2"
+    };
+
+    let config = { ...defaultConfig };
+
+    // Shuffle array
+    function shuffleArray(array) {
+      const shuffled = [...array];
+      for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      }
+      return shuffled;
+    }
+
+    // Initialize game
+    function initGame() {
+      gameState = {
+        currentTeam: 1,
+        team1Wagons: 0,
+        team2Wagons: 0,
+        currentQuestion: 0,
+        usedQuestions: [],
+        isStealPhase: false,
+        questionsOrder: shuffleArray([...Array(questions.length).keys()])
+      };
+      
+      updateUI();
+      loadQuestion();
+      generateAnswerReference();
+    }
+
+    // Generate answer reference for teachers
+    function generateAnswerReference() {
+      const ref = document.getElementById('answerRef');
+      ref.innerHTML = questions.map((q, i) => 
+        `<div class="bg-white/50 p-2 rounded"><strong>Câu ${i + 1}:</strong> ${q.answer}</div>`
+      ).join('');
+    }
+
+    // Load current question
+    function loadQuestion() {
+      if (gameState.currentQuestion >= 12) {
+        endGame();
+        return;
+      }
+
+      const qIndex = gameState.questionsOrder[gameState.currentQuestion];
+      const q = questions[qIndex];
+      
+      document.getElementById('questionNum').textContent = gameState.currentQuestion + 1;
+      document.getElementById('questionText').textContent = q.question;
+      document.getElementById('questionTopic').textContent = q.topic;
+      document.getElementById('hintText').textContent = q.hint;
+      document.getElementById('answerInput').value = '';
+      document.getElementById('answerInput').focus();
+      
+      // Reset UI
+      document.getElementById('resultMessage').classList.add('hidden');
+      document.getElementById('stealSection').classList.add('hidden');
+      document.getElementById('nextBtn').classList.add('hidden');
+      document.getElementById('submitBtn').disabled = false;
+      document.getElementById('answerInput').disabled = false;
+      
+      // Update turn indicator
+      updateTurnIndicator();
+    }
+
+    // Update turn indicator
+    function updateTurnIndicator() {
+      const turnText = document.getElementById('turnText');
+      const team1Name = config.team1_name || defaultConfig.team1_name;
+      const team2Name = config.team2_name || defaultConfig.team2_name;
+      
+      if (gameState.currentTeam === 1) {
+        turnText.textContent = `Lượt của ${team1Name} 🔵`;
+        document.getElementById('turnIndicator').querySelector('div').className = 
+          'inline-block bg-gradient-to-r from-blue-400 to-blue-600 px-6 py-2 rounded-full shadow-lg pulse-glow';
+      } else {
+        turnText.textContent = `Lượt của ${team2Name} 🔴`;
+        document.getElementById('turnIndicator').querySelector('div').className = 
+          'inline-block bg-gradient-to-r from-red-400 to-red-600 px-6 py-2 rounded-full shadow-lg pulse-glow';
+      }
+    }
+
+    // Normalize answer for comparison
+    function normalizeAnswer(str) {
+      return str.toLowerCase()
+        .trim()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/đ/g, 'd')
+        .replace(/[^a-z0-9\s]/g, '')
+        .replace(/\s+/g, ' ');
+    }
+
+    // Check if answer is correct
+    function isCorrectAnswer(userAnswer, correctAnswer, alternates) {
+      const normalizedUser = normalizeAnswer(userAnswer);
+      const normalizedCorrect = normalizeAnswer(correctAnswer);
+      
+      if (normalizedUser === normalizedCorrect) return true;
+      if (normalizedUser.includes(normalizedCorrect)) return true;
+      if (normalizedCorrect.includes(normalizedUser) && normalizedUser.length > 2) return true;
+      
+      for (const alt of alternates) {
+        const normalizedAlt = normalizeAnswer(alt);
+        if (normalizedUser === normalizedAlt) return true;
+        if (normalizedUser.includes(normalizedAlt)) return true;
+        if (normalizedAlt.includes(normalizedUser) && normalizedUser.length > 2) return true;
+      }
+      
+      return false;
+    }
+
+    // Check answer
+    function checkAnswer() {
+      const input = document.getElementById('answerInput');
+      const userAnswer = input.value.trim();
+      
+      if (!userAnswer) {
+        showResult('⚠️ Vui lòng nhập câu trả lời!', 'warning');
+        return;
+      }
+
+      const qIndex = gameState.questionsOrder[gameState.currentQuestion];
+      const q = questions[qIndex];
+      const isCorrect = isCorrectAnswer(userAnswer, q.answer, q.alternates);
+
+      document.getElementById('submitBtn').disabled = true;
+      document.getElementById('answerInput').disabled = true;
+
+      if (isCorrect) {
+        // Correct answer
+        if (gameState.currentTeam === 1) {
+          gameState.team1Wagons++;
+        } else {
+          gameState.team2Wagons++;
+        }
+        
+        const teamName = gameState.currentTeam === 1 
+          ? (config.team1_name || defaultConfig.team1_name)
+          : (config.team2_name || defaultConfig.team2_name);
+        
+        showResult(`🎉 ĐÚNG RỒI! ${teamName} được gắn 1 toa tàu!`, 'success');
+        addWagon(gameState.currentTeam);
+        updateUI();
+        
+        // Check for winner
+        if (gameState.team1Wagons >= 6 || gameState.team2Wagons >= 6) {
+          setTimeout(() => endGame(), 1500);
+          return;
+        }
+        
+        // Switch team and show next button
+        gameState.currentTeam = gameState.currentTeam === 1 ? 2 : 1;
+        document.getElementById('nextBtn').classList.remove('hidden');
+        
+      } else {
+        // Wrong answer - steal opportunity
+        const otherTeam = gameState.currentTeam === 1 ? 2 : 1;
+        const otherTeamName = otherTeam === 1 
+          ? (config.team1_name || defaultConfig.team1_name)
+          : (config.team2_name || defaultConfig.team2_name);
+        
+        showResult(`❌ SAI RỒI! Đáp án đúng là: "${q.answer}"`, 'error');
+        
+        // Show steal section with question
+        setTimeout(() => {
+          showStealQuestion();
+          gameState.isStealPhase = true;
+        }, 1500);
+      }
+    }
+
+    // Store current steal question
+    let currentStealQuestion = null;
+
+    // Show steal question
+    function showStealQuestion() {
+      const otherTeam = gameState.currentTeam === 1 ? 2 : 1;
+      const otherTeamName = otherTeam === 1 
+        ? (config.team1_name || defaultConfig.team1_name)
+        : (config.team2_name || defaultConfig.team2_name);
+      
+      // Pick random steal question
+      const stealQIndex = Math.floor(Math.random() * stealQuestions.length);
+      currentStealQuestion = stealQuestions[stealQIndex];
+      
+      document.getElementById('stealText').textContent = 
+        `${otherTeamName} hãy trả lời câu hỏi để cướp toa!`;
+      document.getElementById('stealQuestionDisplay').textContent = currentStealQuestion.question;
+      document.getElementById('stealHintText').textContent = currentStealQuestion.hint;
+      document.getElementById('stealInput').value = '';
+      document.getElementById('stealInput').focus();
+      
+      document.getElementById('stealSection').classList.remove('hidden');
+    }
+
+    // Check steal answer
+    function checkSteal() {
+      const input = document.getElementById('stealInput');
+      const userAnswer = input.value.trim();
+      
+      if (!userAnswer) {
+        return;
+      }
+
+      if (!currentStealQuestion) {
+        return;
+      }
+
+      const isCorrect = isCorrectAnswer(userAnswer, currentStealQuestion.answer, currentStealQuestion.alternates);
+      const otherTeam = gameState.currentTeam === 1 ? 2 : 1;
+
+      document.getElementById('stealSection').classList.add('hidden');
+      gameState.isStealPhase = false;
+
+      if (isCorrect) {
+        // Steal successful
+        if (otherTeam === 1) {
+          gameState.team1Wagons++;
+        } else {
+          gameState.team2Wagons++;
+        }
+        
+        const teamName = otherTeam === 1 
+          ? (config.team1_name || defaultConfig.team1_name)
+          : (config.team2_name || defaultConfig.team2_name);
+        
+        showResult(`⚡ CƯỚP TOA THÀNH CÔNG! ${teamName} được gắn 1 toa!`, 'steal');
+        addWagon(otherTeam);
+        updateUI();
+        
+        if (gameState.team1Wagons >= 6 || gameState.team2Wagons >= 6) {
+          setTimeout(() => endGame(), 1500);
+          return;
+        }
+        
+        gameState.currentTeam = otherTeam === 1 ? 2 : 1;
+      } else {
+        showResult(`😅 Cướp toa thất bại! Đáp án đúng là: "${currentStealQuestion.answer}"`, 'error');
+        gameState.currentTeam = otherTeam;
+      }
+      
+      // Move to next question
+      gameState.currentQuestion++;
+      document.getElementById('nextBtn').classList.remove('hidden');
+    }
+
+    // Show result message
+    function showResult(message, type) {
+      const resultDiv = document.getElementById('resultMessage');
+      const content = document.getElementById('resultContent');
+      
+      resultDiv.classList.remove('hidden');
+      content.textContent = message;
+      
+      const styles = {
+        success: 'bg-gradient-to-r from-green-400 to-emerald-500 text-white',
+        error: 'bg-gradient-to-r from-red-400 to-rose-500 text-white',
+        warning: 'bg-gradient-to-r from-yellow-400 to-amber-500 text-gray-800',
+        steal: 'bg-gradient-to-r from-purple-400 to-pink-500 text-white'
+      };
+      
+      content.className = `inline-block px-8 py-4 rounded-2xl text-xl font-bold shadow-xl ${styles[type]}`;
+    }
+
+    // Add wagon to train
+    function addWagon(team) {
+      const trainEl = document.getElementById(`train${team}`);
+      const wagon = document.createElement('div');
+      wagon.className = 'flex-shrink-0 fade-in';
+      
+      const color = team === 1 ? 'blue' : 'red';
+      const wagonNum = team === 1 ? gameState.team1Wagons : gameState.team2Wagons;
+      
+      wagon.innerHTML = `
+        <div class="w-14 h-10 bg-gradient-to-b from-${color}-400 to-${color}-600 rounded-lg relative border-2 border-${color}-700">
+          <div class="absolute inset-1 bg-${color}-200 rounded opacity-50"></div>
+          <span class="absolute inset-0 flex items-center justify-center text-white font-bold text-lg">${wagonNum}</span>
+        </div>
+        <div class="flex justify-center gap-2 -mt-1">
+          <div class="w-3 h-3 bg-gray-700 rounded-full wheel-spin"></div>
+          <div class="w-3 h-3 bg-gray-700 rounded-full wheel-spin"></div>
+        </div>
+      `;
+      
+      trainEl.appendChild(wagon);
+      
+      // Celebrate animation
+      trainEl.classList.add('celebrate');
+      setTimeout(() => trainEl.classList.remove('celebrate'), 500);
+    }
+
+    // Update UI
+    function updateUI() {
+      document.getElementById('team1Score').textContent = `${gameState.team1Wagons}/6`;
+      document.getElementById('team2Score').textContent = `${gameState.team2Wagons}/6`;
+    }
+
+    // Next question
+    function nextQuestion() {
+      gameState.currentQuestion++;
+      loadQuestion();
+    }
+
+    // End game
+    function endGame() {
+      document.getElementById('gameScreen').classList.add('hidden');
+      document.getElementById('winnerScreen').classList.remove('hidden');
+      
+      const winner = gameState.team1Wagons >= 6 ? 1 : 
+                     gameState.team2Wagons >= 6 ? 2 :
+                     gameState.team1Wagons > gameState.team2Wagons ? 1 : 2;
+      
+      const winnerName = winner === 1 
+        ? (config.team1_name || defaultConfig.team1_name)
+        : (config.team2_name || defaultConfig.team2_name);
+      const winnerColor = winner === 1 ? 'blue' : 'red';
+      const winnerEmoji = winner === 1 ? '🔵' : '🔴';
+      
+      document.getElementById('winnerText').textContent = `${winnerEmoji} ${winnerName} đã chiến thắng!`;
+      
+      // Build winner train
+      const winnerTrain = document.getElementById('winnerTrain');
+      winnerTrain.innerHTML = `
+        <div class="flex-shrink-0 relative train-animate">
+          <div class="w-20 h-14 bg-gradient-to-b from-${winnerColor}-500 to-${winnerColor}-700 rounded-t-xl relative">
+            <div class="absolute top-1 left-1/2 -translate-x-1/2 w-5 h-5 bg-gray-800 rounded-full"></div>
+            <div class="absolute bottom-2 left-2 w-4 h-4 bg-yellow-300 rounded-full"></div>
+            <div class="smoke-animate absolute -top-4 left-4 w-5 h-5 bg-gray-400 rounded-full"></div>
+          </div>
+          <div class="flex justify-center gap-3 -mt-1">
+            <div class="w-5 h-5 bg-gray-800 rounded-full wheel-spin"></div>
+            <div class="w-5 h-5 bg-gray-800 rounded-full wheel-spin"></div>
+          </div>
+        </div>
+      `;
+      
+      const wagons = winner === 1 ? gameState.team1Wagons : gameState.team2Wagons;
+      for (let i = 1; i <= wagons; i++) {
+        const wagon = document.createElement('div');
+        wagon.className = 'flex-shrink-0';
+        wagon.innerHTML = `
+          <div class="w-16 h-12 bg-gradient-to-b from-${winnerColor}-400 to-${winnerColor}-600 rounded-lg relative border-2 border-${winnerColor}-700">
+            <div class="absolute inset-1 bg-${winnerColor}-200 rounded opacity-50"></div>
+            <span class="absolute inset-0 flex items-center justify-center text-white font-bold text-xl">${i}</span>
+          </div>
+          <div class="flex justify-center gap-2 -mt-1">
+            <div class="w-4 h-4 bg-gray-700 rounded-full wheel-spin"></div>
+            <div class="w-4 h-4 bg-gray-700 rounded-full wheel-spin"></div>
+          </div>
+        `;
+        winnerTrain.appendChild(wagon);
+      }
+    }
+
+    // Reset game
+    function resetGame() {
+      document.getElementById('gameScreen').classList.remove('hidden');
+      document.getElementById('winnerScreen').classList.add('hidden');
+      
+      // Clear trains
+      const train1 = document.getElementById('train1');
+      const train2 = document.getElementById('train2');
+      
+      // Keep only locomotive
+      while (train1.children.length > 1) train1.removeChild(train1.lastChild);
+      while (train2.children.length > 1) train2.removeChild(train2.lastChild);
+      
+      initGame();
+    }
+
+    // Handle enter key
+    document.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        if (gameState.isStealPhase && !document.getElementById('stealSection').classList.contains('hidden')) {
+          checkSteal();
+        } else if (!document.getElementById('submitBtn').disabled) {
+          checkAnswer();
+        }
+      }
+    });
+
+    // Element SDK integration
+    async function onConfigChange(newConfig) {
+      config = { ...defaultConfig, ...newConfig };
+      
+      // Update title
+      document.getElementById('gameTitle').textContent = config.game_title || defaultConfig.game_title;
+      
+      // Update team names
+      document.getElementById('team1Label').innerHTML = `🔵 ${config.team1_name || defaultConfig.team1_name}`;
+      document.getElementById('team2Label').innerHTML = `🔴 ${config.team2_name || defaultConfig.team2_name}`;
+      
+      // Update turn indicator
+      updateTurnIndicator();
+      
+      // Update fonts
+      document.body.style.fontFamily = `${config.font_family || defaultConfig.font_family}, cursive`;
+    }
+
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange,
+        mapToCapabilities: (cfg) => ({
+          recolorables: [
+            {
+              get: () => cfg.primary_color || defaultConfig.primary_color,
+              set: (v) => { cfg.primary_color = v; window.elementSdk.setConfig({ primary_color: v }); }
+            },
+            {
+              get: () => cfg.secondary_color || defaultConfig.secondary_color,
+              set: (v) => { cfg.secondary_color = v; window.elementSdk.setConfig({ secondary_color: v }); }
+            },
+            {
+              get: () => cfg.accent_color || defaultConfig.accent_color,
+              set: (v) => { cfg.accent_color = v; window.elementSdk.setConfig({ accent_color: v }); }
+            },
+            {
+              get: () => cfg.text_color || defaultConfig.text_color,
+              set: (v) => { cfg.text_color = v; window.elementSdk.setConfig({ text_color: v }); }
+            },
+            {
+              get: () => cfg.background_color || defaultConfig.background_color,
+              set: (v) => { cfg.background_color = v; window.elementSdk.setConfig({ background_color: v }); }
+            }
+          ],
+          borderables: [],
+          fontEditable: {
+            get: () => cfg.font_family || defaultConfig.font_family,
+            set: (v) => { cfg.font_family = v; window.elementSdk.setConfig({ font_family: v }); }
+          },
+          fontSizeable: undefined
+        }),
+        mapToEditPanelValues: (cfg) => new Map([
+          ['game_title', cfg.game_title || defaultConfig.game_title],
+          ['team1_name', cfg.team1_name || defaultConfig.team1_name],
+          ['team2_name', cfg.team2_name || defaultConfig.team2_name]
+        ])
+      });
+    }
+
+    // Initialize
+    initGame();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9d58fd47e10c5833',t:'MTc3MjM3Njc4Ny4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
